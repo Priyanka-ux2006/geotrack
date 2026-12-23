@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
+  Bus,
+  CarTaxiFront,
   Clock,
   CloudRain,
   Compass,
@@ -13,6 +15,7 @@ import {
   Menu,
   Moon,
   Navigation,
+  Plane,
   RefreshCw,
   Route,
   Search,
@@ -22,6 +25,8 @@ import {
   Sunrise,
   Sunset,
   Thermometer,
+  TrainFront,
+  TramFront,
   Trash2,
   Wind,
   X,
@@ -29,6 +34,7 @@ import {
 import GeoMap from './components/GeoMap';
 import WeatherIcon from './components/WeatherIcon';
 import WeatherThemeBg from './components/WeatherThemeBg';
+import TransitHubPanel from './components/TransitHubPanel';
 import {
   fetchRoutes,
   fetchWeatherData,
@@ -57,6 +63,11 @@ const DEFAULT_LOCATION = {
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Home Dashboard', icon: LayoutDashboard },
   { id: 'location', label: 'Live Location', icon: MapPin },
+  { id: 'railway', label: 'Railway Tracking', icon: TrainFront },
+  { id: 'airport', label: 'Airport Tracking', icon: Plane },
+  { id: 'metro', label: 'Metro Tracking', icon: TramFront },
+  { id: 'bus', label: 'Bus Terminals', icon: Bus },
+  { id: 'auto', label: 'Auto Stands', icon: CarTaxiFront },
   { id: 'traffic', label: 'Traffic Monitor', icon: Activity },
   { id: 'weather', label: 'Weather Forecast', icon: CloudRain },
   { id: 'routes', label: 'Route Planner', icon: Route },
@@ -860,6 +871,33 @@ export default function App() {
                 </div>
               </div>
             </>
+          )}
+
+          {/* 2B. MULTI-MODAL TRANSIT PANELS */}
+          {['railway', 'airport', 'metro', 'bus', 'auto'].includes(activeTab) && (
+            <TransitHubPanel
+              mode={activeTab}
+              currentLocation={location}
+              onSelectOnMap={(item) => {
+                handleSelectLocation({
+                  name: item.name,
+                  state: item.state || 'West Bengal',
+                  country: item.country || 'India',
+                  lat: item.lat,
+                  lon: item.lon,
+                });
+                setActiveTab('location');
+              }}
+              onPlanRouteTo={(item) => {
+                setRouteEndText(`${item.name}, Kolkata`);
+                setDestination({
+                  name: item.name,
+                  lat: item.lat,
+                  lon: item.lon,
+                });
+                setActiveTab('routes');
+              }}
+            />
           )}
 
           {/* 3. TRAFFIC MONITOR */}
