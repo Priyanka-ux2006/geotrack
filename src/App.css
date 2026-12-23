@@ -232,6 +232,44 @@
   gap: 8px;
 }
 
+.translate-widget {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.translate-widget select {
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  font-size: 0.78rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.goog-te-gadget {
+  font-size: 0 !important;
+  color: transparent !important;
+}
+
+.goog-te-gadget .goog-te-combo {
+  margin: 0 !important;
+  padding: 4px !important;
+  color: var(--text-primary) !important;
+  background: var(--bg-surface) !important;
+  border: none !important;
+  font-size: 0.78rem !important;
+}
+
+.goog-te-banner-frame.skiptranslate {
+  display: none !important;
+}
+
 .icon-btn {
   display: inline-flex;
   align-items: center;

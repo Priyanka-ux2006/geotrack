@@ -509,6 +509,8 @@ export default function App() {
           </div>
 
           <div className="topbar-right">
+            <div id="google_translate_element" className="translate-widget" title="Translate GeoTrack for tourists" />
+
             <button
               type="button"
               className="icon-btn icon-btn-primary"
