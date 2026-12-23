@@ -10,6 +10,7 @@ import {
   Droplets,
   Gauge,
   History,
+  Languages,
   LayoutDashboard,
   MapPin,
   Menu,
@@ -35,6 +36,7 @@ import GeoMap from './components/GeoMap';
 import WeatherIcon from './components/WeatherIcon';
 import WeatherThemeBg from './components/WeatherThemeBg';
 import TransitHubPanel from './components/TransitHubPanel';
+import VoiceTranslator from './components/VoiceTranslator';
 import {
   fetchRoutes,
   fetchWeatherData,
@@ -71,6 +73,7 @@ const NAV_ITEMS = [
   { id: 'traffic', label: 'Traffic Monitor', icon: Activity },
   { id: 'weather', label: 'Weather Forecast', icon: CloudRain },
   { id: 'routes', label: 'Route Planner', icon: Route },
+  { id: 'translator', label: 'Voice Translator', icon: Languages },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -1198,6 +1201,9 @@ export default function App() {
               </div>
             </>
           )}
+
+          {/* 5B. VOICE TRANSLATOR */}
+          {activeTab === 'translator' && <VoiceTranslator />}
 
           {/* 6. SETTINGS */}
           {activeTab === 'settings' && (
