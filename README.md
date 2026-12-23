@@ -1,16 +1,24 @@
-# React + Vite
+# GeoTrack — Smart Location, Traffic & Weather Intelligence System
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A modern, responsive web application that combines live GPS location tracking, real-time road routing, traffic overlay support, and dynamic weather-responsive forecasting.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Live Location Tracking**: Browser Geolocation API with high-accuracy GPS, continuous live tracking, city/state/country reverse geocoding (OpenStreetMap Nominatim), favourites, and travel history.
+- **Smart Route Planner**: POI & landmark search (prioritizing India & Kolkata), actual road-based driving routes via OSRM with green start / red destination markers, distance (km), travel time, ETA, and alternative routes comparison.
+- **Traffic Monitor**: Interactive Leaflet map with green/yellow/orange/red congestion legend and optional TomTom Traffic Flow API overlay.
+- **Weather Forecast & Dynamic Themes**: Real-time weather, 24-hour hourly forecast, and 7-day daily forecast via Open-Meteo API. Automatic weather-based background themes (Sunny, Cloudy, Rainy, Thunderstorm, Foggy, Snowy, Night / Clear).
+- **Firebase Ready**: Configured for Firebase Hosting (`firebase.json`, `.firebaserc`) and Firestore user security rules (`firestore.rules`).
 
-## React Compiler
+## Run Locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+```
 
-## Expanding the Oxlint configuration
+## Production Build
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm run build
+```
