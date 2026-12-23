@@ -2,6 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Maximize2, Minimize2 } from 'lucide-react';
+import {
+  KOLKATA_AIRPORTS,
+  KOLKATA_AUTO_STANDS,
+  KOLKATA_BUS_TERMINALS,
+  KOLKATA_METRO_LINES,
+  KOLKATA_RAILWAY_STATIONS,
+} from '../data/kolkataTransit';
 
 function createPinIcon(color = '#38bdf8', pulse = false) {
   return L.divIcon({
@@ -32,7 +39,15 @@ export default function GeoMap({
   const weatherLayerRef = useRef(null);
   const markersLayerRef = useRef(null);
   const routesLayerRef = useRef(null);
+  const transitLayerRef = useRef(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [activeLayers, setActiveLayers] = useState({
+    railway: false,
+    airport: false,
+    metro: false,
+    bus: false,
+    auto: false,
+  });
 
   const safeLat = Number.isFinite(Number(location?.lat)) ? Number(location.lat) : 22.5726;
   const safeLon = Number.isFinite(Number(location?.lon)) ? Number(location.lon) : 88.3639;
@@ -60,6 +75,7 @@ export default function GeoMap({
 
     markersLayerRef.current = L.layerGroup().addTo(map);
     routesLayerRef.current = L.layerGroup().addTo(map);
+    transitLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
     // Force Leaflet to recalculate container size after layout settles
@@ -205,6 +221,63 @@ export default function GeoMap({
     }
   }, [routes, activeRouteId]);
 
+  // Render toggleable Kolkata multi-modal transit layers
+  useEffect(() => {
+    const layer = transitLayerRef.current;
+    if (!layer) return;
+    layer.clearLayers();
+
+    if (activeLayers.railway) {
+      KOLKATA_RAILWAY_STATIONS.forEach((s) => {
+        L.marker([s.lat, s.lon], { icon: createPinIcon('#f59e0b', false) })
+          .bindPopup(`<strong>Rail: ${s.name} (${s.code})</strong><br/>${s.zone}`)
+          .addTo(layer);
+      });
+    }
+
+    if (activeLayers.airport) {
+      KOLKATA_AIRPORTS.forEach((a) => {
+        L.marker([a.lat, a.lon], { icon: createPinIcon('#06b6d4', false) })
+          .bindPopup(`<strong>Airport: ${a.name} (${a.code})</strong><br/>${a.terminals}`)
+          .addTo(layer);
+      });
+    }
+
+    if (activeLayers.metro) {
+      KOLKATA_METRO_LINES.forEach((line) => {
+        const latlngs = line.stations.map((st) => [st.lat, st.lon]);
+        L.polyline(latlngs, { color: line.color, weight: 4, opacity: 0.85 }).addTo(layer);
+        line.stations.forEach((st) => {
+          L.circleMarker([st.lat, st.lon], {
+            radius: 5,
+            color: '#ffffff',
+            weight: 1.5,
+            fillColor: line.color,
+            fillOpacity: 1,
+          })
+            .bindPopup(`<strong>Metro: ${st.name}</strong><br/>${line.name}`)
+            .addTo(layer);
+        });
+      });
+    }
+
+    if (activeLayers.bus) {
+      KOLKATA_BUS_TERMINALS.forEach((b) => {
+        L.marker([b.lat, b.lon], { icon: createPinIcon('#10b981', false) })
+          .bindPopup(`<strong>Bus Terminal: ${b.name}</strong><br/>${b.operator}`)
+          .addTo(layer);
+      });
+    }
+
+    if (activeLayers.auto) {
+      KOLKATA_AUTO_STANDS.forEach((st) => {
+        L.marker([st.lat, st.lon], { icon: createPinIcon('#eab308', false) })
+          .bindPopup(`<strong>Auto Stand: ${st.name}</strong><br/>${st.routes}`)
+          .addTo(layer);
+      });
+    }
+  }, [activeLayers]);
+
   function toggleFullscreen() {
     if (!wrapRef.current) return;
     if (!document.fullscreenElement) {
@@ -236,6 +309,44 @@ export default function GeoMap({
         className="geomap-canvas"
         style={{ width: '100%', height: '100%' }}
       />
+      <div
+        style={{
+          position: 'absolute',
+          bottom: 10,
+          left: 10,
+          zIndex: 400,
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: 6,
+        }}
+      >
+        {[
+          { key: 'railway', label: 'Rail', color: '#f59e0b' },
+          { key: 'airport', label: 'Airport', color: '#06b6d4' },
+          { key: 'metro', label: 'Metro', color: '#3b82f6' },
+          { key: 'bus', label: 'Bus', color: '#10b981' },
+          { key: 'auto', label: 'Auto', color: '#eab308' },
+        ].map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            onClick={() =>
+              setActiveLayers((prev) => ({ ...prev, [item.key]: !prev[item.key] }))
+            }
+            style={{
+              padding: '4px 10px',
+              borderRadius: 999,
+              border: `1px solid ${activeLayers[item.key] ? item.color : 'rgba(148,163,184,0.4)'}`,
+              background: activeLayers[item.key] ? item.color : 'rgba(15,23,42,0.82)',
+              color: activeLayers[item.key] ? '#090d16' : '#f8fafc',
+              fontSize: '0.72rem',
+              fontWeight: 600,
+            }}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
       <button
         type="button"
         className="geomap-fs-btn"
